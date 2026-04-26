@@ -1,0 +1,24 @@
+2026-01-07 01:24:14 - opex_manager - INFO - Environment: development
+2026-01-07 01:24:14 - opex_manager - INFO - Database: sqlite:///C:\jpm\opex-manager-backup-20260104_124856\backend\opex.db
+2026-01-07 01:24:14 - opex_manager - INFO - Default FY: FY2025
+2026-01-07 01:24:14 - opex_manager - INFO - CORS Origins: ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:8000', 'http://127.0.0.1:8000']
+[OK] Test data setup complete.
+
+--- Testing Budget Allocation ---
+2026-01-07 01:24:14 - opex_manager - INFO - [ALLOC] Starting Net BUDGET Allocation for FY2026
+2026-01-07 01:24:14 - opex_manager - WARNING - [GUARD] Allocation Basis ignored for Dedicated service UID TEST-GUA-004
+2026-01-07 01:24:14 - opex_manager - INFO - [OK] All BUDGET allocations validated successfully for FY2026.
+2026-01-07 01:24:14 - opex_manager - INFO - [OK] Allocation completed for FY2026 (BUDGET). 6 records created.
+[OK] Case 1 (Dedicated) Passed
+[OK] Case 2 (Shared + Basis) Passed
+[OK] Case 3 (Shared Fallback) Passed
+[OK] Guarded State (Dedicated + Basis) Passed
+
+--- Testing Actual Allocation ---
+2026-01-07 01:24:14 - opex_manager - INFO - [ALLOC] Starting Net ACTUAL Allocation for FY2026
+2026-01-07 01:24:14 - opex_manager - WARNING - [GUARD] Allocation Basis ignored for Dedicated service UID TEST-GUA-004
+2026-01-07 01:24:14 - opex_manager - INFO - [OK] All ACTUAL allocations validated successfully for FY2026.
+2026-01-07 01:24:14 - opex_manager - INFO - [OK] Allocation completed for FY2026 (ACTUAL). 6 records created.
+[OK] Actual Allocation Passed
+
+ALL ALLOCATION LOGIC TESTS PASSED!

@@ -1,0 +1,14 @@
+
+# Latest Application Logs - Restarted verify
+# Timestamp: 2026-01-07 21:04
+
+2026-01-07 21:04:29 - opex_manager - INFO - Environment: development
+2026-01-07 21:04:29 - opex_manager - INFO - Database: sqlite:///c:\jpm\opex-manager-backup-20260104_124856\backend\opex.db
+2026-01-07 21:04:29 - opex_manager - INFO - Default FY: FY2025
+2026-01-07 21:04:29 - opex_manager - INFO - CORS Origins: ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:8000', 'http://127.0.0.1:8000']
+2026-01-07 21:04:29 - opex_manager - INFO - Startup Health Check: Verifying database connection...
+2026-01-07 21:04:29 - opex_manager - INFO - Startup Health Check: Database connected
+...
+2026-01-07 21:04:45 - opex_manager - INFO - GET /api/notifications/unread-count - 200 OK
+2026-01-07 21:04:45 - opex_manager - INFO - GET /api/budgets/tracker - 200 OK
+2026-01-07 21:04:45 - opex_manager - INFO - GET /api/master/currencies - 200 OK

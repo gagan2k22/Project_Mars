@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Pharmova DIT Budget ERP v2</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f5f7;--sidebar:#1a1f2e;--sidebar-h:#252d42;--sidebar-a:#2d3958;
+  --card:#fff;--border:#e2e8f0;--text:#1a202c;--t2:#64748b;--t3:#94a3b8;
+  --blue:#2563eb;--blue-l:#dbeafe;--blue-d:#1d4ed8;
+  --green:#16a34a;--green-l:#dcfce7;--red:#dc2626;--red-l:#fee2e2;
+  --amber:#d97706;--amber-l:#fef3c7;--teal:#0d9488;--teal-l:#ccfbf1;
+  --purple:#7c3aed;--purple-l:#ede9fe;
+  --r:8px;--sh:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;background:var(--bg);color:var(--text)}
+
+/* LOGIN */
+#loginPage{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#1a1f2e,#2d3958)}
+.lcard{background:#fff;border-radius:14px;padding:44px 38px;width:100%;max-width:390px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.llogo{text-align:center;margin-bottom:28px}
+.llogo h1{font-size:21px;font-weight:700;color:#1a1f2e;margin-top:10px}
+.llogo p{color:var(--t2);font-size:12px;margin-top:3px}
+.lerr{background:#fee2e2;color:#991b1b;padding:9px 12px;border-radius:6px;font-size:12px;margin-bottom:14px;display:none}
+.fi{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;outline:none;margin-top:5px;font-family:inherit}
+.fi:focus{border-color:var(--blue)}
+.flabel{font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.05em}
+.fgroup{margin-bottom:14px}
+.btn-login{width:100%;padding:11px;background:var(--blue);color:#fff;border:none;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;font-family:inherit;transition:background .2s}
+.btn-login:hover{background:var(--blue-d)}
+
+/* APP */
+#app{display:none;height:100vh;overflow:hidden}
+#app.on{display:flex;flex-direction:column}
+.wrap{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR */
+.sb{width:238px;min-width:238px;background:var(--sidebar);display:flex;flex-direction:column;overflow-y:auto}
+.sb-brand{padding:18px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-brand .bn{font-size:15px;font-weight:700;color:#fff}.bn span{color:#60a5fa}
+.sb-brand .bs{font-size:11px;color:rgba(255,255,255,.35);margin-top:2px}
+.ns{padding:13px 14px 4px;font-size:10px;font-weight:700;color:rgba(255,255,255,.28);letter-spacing:.1em;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 14px;cursor:pointer;font-size:12.5px;color:rgba(255,255,255,.6);border-left:3px solid transparent;transition:all .14s}
+.ni:hover{background:var(--sidebar-h);color:#fff}
+.ni.active{background:var(--sidebar-a);color:#fff;border-left-color:#60a5fa}
+.ni svg{width:15px;height:15px;flex-shrink:0}
+.sb-user{padding:14px;border-top:1px solid rgba(255,255,255,.07);margin-top:auto}
+.sb-user .un{font-size:13px;font-weight:500;color:#fff}
+.sb-user .ur{font-size:11px;color:rgba(255,255,255,.35)}
+.sb-user button{margin-top:7px;width:100%;padding:6px;border:1px solid rgba(255,255,255,.15);border-radius:5px;background:transparent;color:rgba(255,255,255,.55);font-size:12px;cursor:pointer;font-family:inherit;transition:all .2s}
+.sb-user button:hover{background:rgba(255,255,255,.08);color:#fff}
+
+/* MAIN */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:12px 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.ptitle{font-size:17px;font-weight:600}
+.tbr{display:flex;align-items:center;gap:9px}
+.si{padding:7px 12px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;width:230px;outline:none;font-family:inherit}
+.si:focus{border-color:var(--blue)}
+.btn{padding:7px 13px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--text);transition:all .14s;font-family:inherit}
+.btn:hover{background:var(--bg)}
+.btn-p{background:var(--blue);color:#fff;border-color:var(--blue)}.btn-p:hover{background:var(--blue-d);border-color:var(--blue-d)}
+.btn-g{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-r{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-a{background:var(--amber);color:#fff;border-color:var(--amber)}
+.btn-t{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn-v{background:var(--purple);color:#fff;border-color:var(--purple)}
+.btn-sm{padding:4px 9px;font-size:11px;border-radius:5px}
+
+.content{flex:1;overflow-y:auto;padding:22px}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:18px}
+.metric{background:#fff;border-radius:var(--r);padding:14px 16px;border:1px solid var(--border);box-shadow:var(--sh)}
+.mlabel{font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.mvalue{font-size:22px;font-weight:700}
+.msub{font-size:12px;color:var(--t2);margin-top:3px}
+.mup{color:var(--green)}.mdn{color:var(--red)}
+
+/* CARD */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:14px}
+.ch{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.ct{font-size:14px;font-weight:600}
+.cb{padding:14px 16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 11px;font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--border);background:#f8fafc;white-space:nowrap;position:sticky;top:0;z-index:1}
+td{padding:9px 11px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tr:hover td{background:#f8fafc}
+tr:last-child td{border-bottom:none}
+th.sort-asc::after{content:' ↑'}
+th.sort-desc::after{content:' ↓'}
+th[data-sort]{cursor:pointer;user-select:none}
+th[data-sort]:hover{color:var(--blue)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-blue{background:var(--blue-l);color:#1e40af}
+.b-green{background:var(--green-l);color:#15803d}
+.b-red{background:var(--red-l);color:#991b1b}
+.b-amber{background:var(--amber-l);color:#92400e}
+.b-teal{background:var(--teal-l);color:#115e59}
+.b-gray{background:#f1f5f9;color:#475569}
+.b-purple{background:var(--purple-l);color:#5b21b6}
+
+/* FILTER BAR */
+.fbar{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+select{padding:6px 9px;border:1.5px solid var(--border);border-radius:6px;background:#fff;color:var(--text);font-size:13px;font-family:inherit;outline:none}
+select:focus{border-color:var(--blue)}
+.fcount{margin-left:auto;font-size:12px;color:var(--t2);font-weight:500}
+.fsearch{padding:7px 12px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;outline:none;min-width:220px}
+.fsearch:focus{border-color:var(--blue)}
+
+/* PROGRESS BAR */
+.prog{height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;margin-top:4px}
+.prog-f{height:100%;border-radius:3px;transition:width .4s}
+
+/* VENDOR PROGRESS BAR (horizontal in table) */
+.vprog{display:flex;align-items:center;gap:8px}
+.vprog-bar{flex:1;height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;min-width:60px}
+.vprog-fill{height:100%;border-radius:4px}
+.vprog-val{font-size:12px;font-weight:600;white-space:nowrap;min-width:60px}
+
+/* PAGE */
+.page{display:none}
+.page.active{display:block}
+
+/* TABS */
+.tabs{display:flex;background:#f1f5f9;border-radius:7px;padding:3px;margin-bottom:14px;gap:2px}
+.tab{padding:5px 14px;border-radius:5px;cursor:pointer;font-size:13px;font-weight:500;color:var(--t2);border:none;background:none;font-family:inherit;transition:all .13s}
+.tab.active{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:flex-start;justify-content:center;padding:30px 20px;overflow-y:auto}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:11px;width:100%;max-width:680px;box-shadow:0 20px 60px rgba(0,0,0,.25);margin:auto}
+.mh{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.mclose{background:none;border:none;font-size:19px;cursor:pointer;color:var(--t2);padding:0;line-height:1;font-family:inherit}
+.mb{padding:18px;max-height:65vh;overflow-y:auto}
+.mf{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fg{margin-bottom:12px}
+.fg label{font-size:11px;font-weight:600;color:var(--t2);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.fg input,.fg select,.fg textarea{width:100%;padding:7px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;outline:none;background:#fff;color:var(--text)}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--blue)}
+.fg textarea{resize:vertical;min-height:64px}
+.fg input[readonly]{background:#f8fafc;color:var(--t2)}
+.fg.required label::after{content:' *';color:var(--red)}
+
+/* CHANGELOG */
+.clog-entry{padding:10px 14px;border-left:3px solid var(--blue);background:#f8fafc;border-radius:0 6px 6px 0;margin-bottom:10px}
+.clog-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.clog-time{font-size:11px;color:var(--t2)}
+.clog-user{font-size:12px;font-weight:600;color:var(--blue)}
+.clog-action{font-size:11px}
+.clog-fields{margin-top:6px}
+.clog-field{display:flex;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px dashed var(--border)}
+.clog-field:last-child{border-bottom:none}
+.clog-fname{font-weight:600;color:var(--t2);min-width:120px}
+.clog-from{color:var(--red);text-decoration:line-through}
+.clog-arrow{color:var(--t2)}
+.clog-to{color:var(--green);font-weight:500}
+
+/* PPTX MODAL */
+.ppt-options label{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;cursor:pointer;margin-bottom:7px;font-size:13px}
+.ppt-options input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue)}
+.ppt-options label:hover{background:var(--bg)}
+.ppt-progress{display:none;text-align:center;padding:20px}
+.ppt-spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;padding:11px 18px;border-radius:7px;font-size:13px;font-weight:500;z-index:2000;transform:translateY(60px);opacity:0;transition:all .3s;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.toast.show{transform:translateY(0);opacity:1}
+.t-ok{background:var(--green);color:#fff}
+.t-err{background:var(--red);color:#fff}
+.t-info{background:var(--blue);color:#fff}
+
+/* PAGER */
+.pager{padding:10px 14px;display:flex;gap:7px;align-items:center;border-top:1px solid var(--border);flex-wrap:wrap}
+.pager span{font-size:12px;color:var(--t2)}
+
+/* CHANGE INDICATORS */
+.changed-cell{background:#fef3c7;font-weight:600}
+
+/* DOWNLOAD BTN GROUP */
+.dl-group{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <div class="lcard">
+    <div class="llogo">
+      <svg width="46" height="46" viewBox="0 0 46 46" fill="none"><rect width="46" height="46" rx="11" fill="#1a1f2e"/><path d="M11 35V17l12-6 12 6v18" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/><rect x="19" y="25" width="8" height="10" rx="1" fill="#60a5fa"/><circle cx="23" cy="14" r="3" fill="#93c5fd"/></svg>
+      <h1><span style="color:#2563eb">Pharmova</span> DIT ERP</h1>
+      <p>IT Budget Management · FY2027</p>
+    </div>
+    <div id="lerr" class="lerr"></div>
+    <div class="fgroup"><label class="flabel">Username</label><input class="fi" type="text" id="lu" placeholder="Enter username" autocomplete="username"/></div>
+    <div class="fgroup"><label class="flabel">Password</label><input class="fi" type="password" id="lp" placeholder="Enter password" autocomplete="current-password"/></div>
+    <button class="btn-login" onclick="doLogin()">Sign In</button>
+    <p style="text-align:center;margin-top:14px;font-size:11px;color:var(--t2)">Default: admin / Admin@Pharmova2027</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="wrap">
+    <div class="sb">
+      <div class="sb-brand"><div class="bn"><span>Pharmova</span> DIT</div><div class="bs">IT Budget ERP · FY2027</div></div>
+      <div class="ns">Overview</div>
+      <div class="ni active" data-page="dashboard"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>Dashboard</div>
+      <div class="ns">Budget</div>
+      <div class="ni" data-page="contracts"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h8l2 2v10H3V2z"/><path d="M9 2v3h3M5 7h6M5 9h6M5 11h4"/></svg>Contracts / OPEX</div>
+      <div class="ni" data-page="capex"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12L6 7l3 3 2-3 3 3"/><rect x="1" y="1" width="14" height="14" rx="1.5"/></svg>CAPEX Projects</div>
+      <div class="ni" data-page="allocations"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 2v6l4 2"/></svg>Entity Allocations</div>
+      <div class="ns">Analysis</div>
+      <div class="ni" data-page="vendors"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="5" r="3"/><path d="M1 14s1-4 4-4 4 4 4 4"/><path d="M11 7l3 3-3 3"/></svg>Top 25 Vendors</div>
+      <div class="ni" data-page="towers"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 13l4-8 3 4 2-3 3 4"/></svg>Tower Analysis</div>
+      <div class="ni" data-page="yoy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 13l3-5 2 2 3-6 3 4"/></svg>Year-on-Year</div>
+      <div class="ni" data-page="changelog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v6l4 2"/><circle cx="8" cy="8" r="6"/></svg>Change Log</div>
+      <div class="ns">Admin</div>
+      <div class="ni" data-page="backup" id="navBackup"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M5 7l3 3 3-3"/><path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2"/></svg>Backup & Restore</div>
+      <div class="ni" data-page="users" id="navUsers"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 14s1-5 6-5 6 5 6 5"/></svg>User Management</div>
+      <div class="sb-user">
+        <div class="un" id="sbUser">—</div><div class="ur" id="sbRole">—</div>
+        <button onclick="doLogout()">Sign Out</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <div class="ptitle" id="ptitle">Dashboard</div>
+        <div class="tbr">
+          <input class="si" id="gsearch" placeholder="Search contracts, vendors, services..." oninput="onSearch(this.value)"/>
+          <button class="btn btn-v" onclick="openPPT()">📊 Export PPT</button>
+          <button class="btn btn-p" onclick="openAddModal()">+ Add Record</button>
+        </div>
+      </div>
+      <div class="content">
+
+        <!-- DASHBOARD -->
+        <div class="page active" id="page-dashboard">
+          <div class="metrics" id="dashMetrics"></div>
+          <div class="g2">
+            <div class="card"><div class="ch"><span class="ct">OPEX by Tower — FY27 vs FY26 Actual</span></div>
+              <div class="cb"><div style="display:flex;gap:12px;margin-bottom:8px;font-size:12px;color:var(--t2)"><span style="display:flex;align-items:center;gap:4px"><i style="width:10px;height:10px;background:#2563eb;border-radius:2px;display:inline-block"></i>FY27 Budget</span><span style="display:flex;align-items:center;gap:4px"><i style="width:10px;height:10px;background:#94a3b8;border-radius:2px;display:inline-block"></i>FY26 Actual</span></div>
+              <div style="position:relative;height:220px"><canvas id="towerChart" role="img" aria-label="Tower OPEX grouped bar"></canvas></div></div>
+            </div>
+            <div class="card"><div class="ch"><span class="ct">OPEX Trend (INR Lacs)</span></div>
+              <div class="cb"><div style="position:relative;height:240px"><canvas id="trendChart" role="img" aria-label="OPEX trend line"></canvas></div></div>
+            </div>
+          </div>
+          <div class="g2">
+            <div class="card"><div class="ch"><span class="ct">CAPEX by Tower</span></div>
+              <div class="cb"><div style="position:relative;height:200px"><canvas id="capexPie" role="img" aria-label="CAPEX pie"></canvas></div></div>
+            </div>
+            <div class="card"><div class="ch"><span class="ct">Top 10 Vendors — FY27 Budget</span></div>
+              <div class="cb" id="topVendorsList"></div>
+            </div>
+          </div>
+          <div class="card"><div class="ch"><span class="ct">Recent Contracts</span><button class="btn" onclick="navigate('contracts')">View all →</button></div>
+            <div class="tw"><table><thead><tr><th>UID</th><th>Vendor</th><th>Service</th><th>Tower</th><th>FY26 Actual</th><th>FY27 Budget</th><th>FY27 Actual</th><th>Type</th></tr></thead><tbody id="recentTbl"></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- CONTRACTS -->
+        <div class="page" id="page-contracts">
+          <div class="fbar">
+            <input class="fsearch" id="cs" placeholder="Search UID, vendor, service, entity..." oninput="debounce(loadContracts,400)()"/>
+            <select id="f-tower" onchange="loadContracts()"><option value="">All Towers</option></select>
+            <select id="f-type" onchange="loadContracts()"><option value="">All Types</option><option>Existing</option><option value="New Initiative FY-27">New Initiative</option></select>
+            <select id="f-entity" onchange="loadContracts()"><option value="">All Entities</option></select>
+            <select id="f-curr" onchange="loadContracts()"><option value="">All Currencies</option><option>INR</option><option>USD</option></select>
+            <select id="f-lim" onchange="loadContracts()"><option value="100">100/page</option><option value="50">50/page</option><option value="200">200/page</option><option value="500">500/page</option></select>
+            <div class="dl-group">
+              <button class="btn btn-g" onclick="exportCSV()">⬇ CSV</button>
+              <button class="btn btn-t" onclick="exportExcel()">⬇ Excel</button>
+            </div>
+            <span class="fcount" id="ccount"></span>
+          </div>
+          <div class="card">
+            <div class="tw">
+              <table id="contractsTable">
+                <thead><tr>
+                  <th data-sort="uid">UID</th>
+                  <th data-sort="vendor">Vendor</th>
+                  <th>Service</th>
+                  <th data-sort="tower">Tower</th>
+                  <th>Entity</th>
+                  <th>Curr</th>
+                  <th data-sort="fy25_actual" style="text-align:right">FY25 Actual</th>
+                  <th data-sort="fy26_budget" style="text-align:right">FY26 Budget</th>
+                  <th data-sort="fy26_actual" style="text-align:right">FY26 Actual</th>
+                  <th data-sort="fy27_budget" style="text-align:right">FY27 Budget</th>
+                  <th data-sort="fy27_actual" style="text-align:right">FY27 Actual</th>
+                  <th>Change</th>
+                  <th>Type</th>
+                  <th>Contract</th>
+                  <th>Remarks</th>
+                  <th>Actions</th>
+                </tr></thead>
+                <tbody id="contractsTbl"></tbody>
+              </table>
+            </div>
+            <div class="pager" id="cPager"></div>
+          </div>
+        </div>
+
+        <!-- CAPEX -->
+        <div class="page" id="page-capex">
+          <div class="metrics" id="capexMetrics"></div>
+          <div class="fbar">
+            <input class="fsearch" id="capexSearch" placeholder="Search description, vendor, entity..." oninput="debounce(loadCapex,400)()"/>
+            <select id="cf-tower" onchange="loadCapex()"><option value="">All Towers</option><option>Infrastructure</option><option>Digital</option><option>Application</option><option>Cyber Security</option></select>
+            <select id="cf-type" onchange="loadCapex()"><option value="">All Types</option><option>New Initiative FY'27</option><option>End User Devices</option></select>
+            <button class="btn btn-g" onclick="exportCapexCSV()">⬇ CSV</button>
+          </div>
+          <div class="card">
+            <div class="tw">
+              <table><thead><tr>
+                <th>UID</th><th>Entity</th><th>Owner</th><th>Tower</th><th>Description</th>
+                <th>Vendor</th><th>Qty</th>
+                <th style="text-align:right">FY27 Budget (₹L)</th>
+                <th style="text-align:right">FY27 Actual (₹L)</th>
+                <th style="text-align:right">Budget (USD'000)</th>
+                <th>Type</th><th>Remarks</th><th>Actions</th>
+              </tr></thead>
+              <tbody id="capexTbl"></tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALLOCATIONS -->
+        <div class="page" id="page-allocations">
+          <div class="tabs" id="allocTabs"></div>
+          <div class="metrics" id="allocMetrics"></div>
+          <div class="card"><div class="ch"><span class="ct">Allocation Basis Detail</span></div>
+            <div class="tw"><table><thead><tr><th>Basis</th><th style="text-align:right">Total</th><th style="text-align:right">JPM Corp</th><th style="text-align:right">Biosys BLR</th><th style="text-align:right">Bio Gr.Noida</th><th style="text-align:right">API</th><th style="text-align:right">JGL Dosage</th><th style="text-align:right">JDI Radio</th><th style="text-align:right">JDI Radiophar.</th><th style="text-align:right">JHS GP CMO</th><th style="text-align:right">JHS LLC CMO</th><th style="text-align:right">Ingrevia</th><th style="text-align:right">JIL JACPL</th></tr></thead><tbody id="allocTbl"></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- TOP 25 VENDORS -->
+        <div class="page" id="page-vendors">
+          <div class="fbar">
+            <input class="fsearch" id="vs" placeholder="Filter vendors..." oninput="filterVendors(this.value)"/>
+            <select id="vf-tower" onchange="loadVendors()"><option value="">All Towers</option></select>
+            <div class="tabs" style="margin:0;background:none;padding:0">
+              <button class="tab active" onclick="switchVendorTab('fy26',this)">FY26 Spend</button>
+              <button class="tab" onclick="switchVendorTab('fy27',this)">FY27 Budget</button>
+              <button class="tab" onclick="switchVendorTab('combined',this)">Combined</button>
+            </div>
+            <button class="btn btn-g" onclick="exportVendorCSV()">⬇ CSV</button>
+            <span class="fcount" id="vcount"></span>
+          </div>
+          <div class="card">
+            <div class="tw">
+              <table>
+                <thead><tr>
+                  <th>#</th><th>Vendor</th><th>Tower</th>
+                  <th style="text-align:right">FY25 Actual</th>
+                  <th style="text-align:right">FY26 Budget</th>
+                  <th style="min-width:200px">FY26 Actual</th>
+                  <th style="min-width:200px">FY27 Budget</th>
+                  <th style="text-align:right">FY27 Actual</th>
+                  <th style="text-align:right">YoY</th>
+                  <th style="text-align:center">Ctrs</th>
+                </tr></thead>
+                <tbody id="vendorsTbl"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOWERS -->
+        <div class="page" id="page-towers">
+          <div class="g3" id="towerCards"></div>
+          <div class="card"><div class="ch"><span class="ct">New vs Existing Initiatives FY27</span></div>
+            <div class="cb"><div style="position:relative;height:220px"><canvas id="initChart" role="img" aria-label="New vs existing bar"></canvas></div></div>
+          </div>
+        </div>
+
+        <!-- YOY -->
+        <div class="page" id="page-yoy">
+          <div class="metrics" id="yoyMetrics"></div>
+          <div class="card" style="margin-bottom:14px"><div class="ch"><span class="ct">OPEX Year-on-Year by Tower</span><button class="btn btn-g" onclick="exportYOYCSV()">⬇ CSV</button></div>
+            <div class="cb"><div style="position:relative;height:280px"><canvas id="yoyChart" role="img" aria-label="YoY grouped bar"></canvas></div></div>
+          </div>
+          <div class="g2">
+            <div class="card"><div class="ch"><span class="ct">Top Increases FY27</span></div><div class="cb" id="yoyInc"></div></div>
+            <div class="card"><div class="ch"><span class="ct">Top Decreases FY27</span></div><div class="cb" id="yoyDec"></div></div>
+          </div>
+        </div>
+
+        <!-- CHANGELOG -->
+        <div class="page" id="page-changelog">
+          <div class="fbar">
+            <select id="clf-action" onchange="loadChangelog()"><option value="">All Actions</option><option>CREATE</option><option>UPDATE</option><option>DELETE</option></select>
+            <select id="clf-table" onchange="loadChangelog()"><option value="">All Tables</option><option>contracts</option><option>capex</option><option>users</option></select>
+            <input class="fsearch" id="clf-user" placeholder="Filter by username..." oninput="debounce(loadChangelog,400)()"/>
+            <input type="date" class="fi" id="clf-from" onchange="loadChangelog()" style="width:140px;padding:7px 10px"/>
+            <input type="date" class="fi" id="clf-to" onchange="loadChangelog()" style="width:140px;padding:7px 10px"/>
+            <button class="btn btn-g" onclick="exportChangelogCSV()">⬇ CSV</button>
+            <span class="fcount" id="clcount"></span>
+          </div>
+          <div id="changelogEntries"></div>
+        </div>
+
+        <!-- BACKUP -->
+        <div class="page" id="page-backup">
+          <div class="g2">
+            <div class="card"><div class="ch"><span class="ct">Create Backup</span></div><div class="cb">
+              <p style="color:var(--t2);font-size:13px;margin-bottom:14px">Full database backup. Auto-runs daily at 2:00 AM. Retention: 30 days.</p>
+              <button class="btn btn-p" onclick="createBackup()">Create Backup Now</button>
+              <p id="lastBackupInfo" style="font-size:12px;color:var(--t2);margin-top:10px"></p>
+            </div></div>
+            <div class="card"><div class="ch"><span class="ct">Settings</span></div><div class="cb">
+              <div style="font-size:13px;color:var(--t2);line-height:2"><div><strong>Schedule:</strong> Daily 2:00 AM</div><div><strong>Retention:</strong> 30 days</div><div><strong>Format:</strong> SQLite WAL</div><div><strong>Location:</strong> /backups/</div><div style="color:var(--green)">✓ WAL mode — safe concurrent access</div></div>
+            </div></div>
+          </div>
+          <div class="card"><div class="ch"><span class="ct">Backup History</span></div>
+            <div class="tw"><table><thead><tr><th>Filename</th><th>Size</th><th>Created By</th><th>Created At</th><th>Actions</th></tr></thead><tbody id="backupTbl"></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- USERS -->
+        <div class="page" id="page-users">
+          <div style="margin-bottom:12px"><button class="btn btn-p" onclick="openAddModal('user')">+ Add User</button></div>
+          <div class="card"><div class="tw"><table><thead><tr><th>Username</th><th>Full Name</th><th>Role</th><th>Email</th><th>Last Login</th><th>Status</th><th>Actions</th></tr></thead><tbody id="usersTbl"></tbody></table></div></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <div class="mh"><span class="ct" id="modalTitle">Add Contract</span><button class="mclose" onclick="closeModal()">×</button></div>
+    <div class="mb" id="modalBody"></div>
+    <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-p" onclick="saveModal()">Save</button></div>
+  </div>
+</div>
+
+<!-- CHANGELOG DETAIL MODAL -->
+<div class="modal-bg" id="clModal">
+  <div class="modal" style="max-width:780px">
+    <div class="mh"><span class="ct" id="clModalTitle">Change Log</span><button class="mclose" onclick="document.getElementById('clModal').classList.remove('open')">×</button></div>
+    <div class="mb" id="clModalBody"></div>
+  </div>
+</div>
+
+<!-- PPT MODAL -->
+<div class="modal-bg" id="pptModal">
+  <div class="modal" style="max-width:500px">
+    <div class="mh"><span class="ct">Export PowerPoint Presentation</span><button class="mclose" onclick="document.getElementById('pptModal').classList.remove('open')">×</button></div>
+    <div class="mb" id="pptBody">
+      <div class="fg"><label>Presentation Title</label><input id="pptTitle" class="fi" value="Pharmova DIT IT Budget Review" style="width:100%"/></div>
+      <div class="fg"><label>Period</label><select id="pptPeriod" class="fi" style="width:100%"><option>FY2027</option><option>FY2026</option></select></div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--t2)">SLIDES TO INCLUDE</div>
+      <div class="ppt-options">
+        <label><input type="checkbox" checked id="ps-cover">Title / Cover Slide</label>
+        <label><input type="checkbox" checked id="ps-exec">Executive Summary + KPIs</label>
+        <label><input type="checkbox" checked id="ps-tower">OPEX by Tower</label>
+        <label><input type="checkbox" checked id="ps-vendors">Top 25 Vendors Table</label>
+        <label><input type="checkbox" checked id="ps-entity">Entity Allocation</label>
+        <label><input type="checkbox" checked id="ps-capex">CAPEX Projects</label>
+        <label><input type="checkbox" checked id="ps-yoy">Year-on-Year Analysis</label>
+        <label><input type="checkbox" checked id="ps-end">Thank You / Disclaimer</label>
+      </div>
+      <div class="ppt-progress" id="pptProgress">
+        <div class="ppt-spinner"></div>
+        <p style="color:var(--t2);font-size:13px">Generating presentation, please wait...</p>
+      </div>
+    </div>
+    <div class="mf" id="pptFooter"><button class="btn" onclick="document.getElementById('pptModal').classList.remove('open')">Cancel</button><button class="btn btn-v" onclick="generatePPT()">📊 Generate PPT</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+//  STATE
+// ============================================================
+let currentUser = null;
+let modalType = null;
+let modalEditId = null;
+let contractsPage = 1;
+let vendorData = [];
+let vendorSort = 'combined';
+let sortField = null;
+let sortDir = 'asc';
+let charts = {};
+
+// ============================================================
+//  UTILS
+// ============================================================
+const fmtL = n => n != null && n !== 0 ? '₹' + parseFloat(n).toFixed(1) : '—';
+const fmtN = n => n != null && n !== 0 ? parseFloat(n).toFixed(1) : '—';
+const fmtPct = (a, b) => {
+  if (!a || a === 0) return '<span class="badge b-teal">New</span>';
+  const p = ((b - a) / Math.abs(a) * 100);
+  return `<span style="color:${p>=0?'var(--green)':'var(--red)'};font-weight:600">${p>=0?'+':''}${p.toFixed(1)}%</span>`;
+};
+function towerBadge(t) {
+  const m = {Infrastructure:'b-blue',Application:'b-green',CyberSecurity:'b-red','Cyber Security':'b-red',Digital:'b-amber',General:'b-gray','ERP-SAP':'b-gray','ERP-LN':'b-gray'};
+  return `<span class="badge ${m[t]||'b-gray'}">${t||'—'}</span>`;
+}
+function showToast(msg, type='ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = `toast t-${type} show`;
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+function debounce(fn, delay) {
+  let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), delay); };
+}
+async function api(path, opts={}) {
+  const r = await fetch('/api' + path, { headers:{'Content-Type':'application/json'}, ...opts });
+  if (r.status === 401) { location.reload(); return null; }
+  return r.json();
+}
+function truncate(s, n=30) { return s && s.length > n ? s.substring(0,n)+'…' : (s||''); }
+
+// ============================================================
+//  AUTH
+// ============================================================
+async function doLogin() {
+  const u = document.getElementById('lu').value.trim();
+  const p = document.getElementById('lp').value;
+  if (!u || !p) return showErr('Enter username and password');
+  const r = await fetch('/api/auth/login', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+  const d = await r.json();
+  if (!r.ok) return showErr(d.error || 'Login failed');
+  currentUser = d.user;
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').classList.add('on');
+  document.getElementById('sbUser').textContent = d.user.full_name || d.user.username;
+  document.getElementById('sbRole').textContent = d.user.role;
+  if (d.user.role !== 'admin') { ['navBackup','navUsers'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display='none'; }); }
+  loadDashboard();
+}
+function showErr(m) { const el=document.getElementById('lerr'); el.textContent=m; el.style.display='block'; setTimeout(()=>el.style.display='none',4000); }
+async function doLogout() { await fetch('/api/auth/logout',{method:'POST'}); location.reload(); }
+document.addEventListener('keydown', e => { if(e.key==='Enter' && document.getElementById('loginPage').style.display!=='none') doLogin(); });
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page)?.classList.add('active');
+  document.querySelector(`.ni[data-page="${page}"]`)?.classList.add('active');
+  const titles={dashboard:'Dashboard',contracts:'Contracts / OPEX Budget',capex:'CAPEX Projects',allocations:'Entity Allocations',vendors:'Top 25 Vendors',towers:'Tower Analysis',yoy:'Year-on-Year Analysis',changelog:'Change Log',backup:'Backup & Restore',users:'User Management'};
+  document.getElementById('ptitle').textContent = titles[page] || page;
+  const loaders={contracts:loadContracts,capex:loadCapex,allocations:loadAllocations,vendors:loadVendors,towers:loadTowers,yoy:loadYOY,changelog:loadChangelog,backup:loadBackup,users:loadUsers};
+  if (loaders[page]) loaders[page]();
+}
+document.querySelectorAll('.ni').forEach(n=>n.addEventListener('click',()=>navigate(n.dataset.page)));
+
+// ============================================================
+//  DASHBOARD
+// ============================================================
+async function loadDashboard() {
+  const [dash, sum] = await Promise.all([api('/dashboard'), api('/contracts/summary')]);
+  if (!dash) return;
+  const t = dash.opexTotals;
+  document.getElementById('dashMetrics').innerHTML = `
+    <div class="metric"><div class="mlabel">FY27 OPEX Budget</div><div class="mvalue">₹${(t?.fy27b||0).toLocaleString('en-IN',{maximumFractionDigits:0})}</div><div class="msub mup">↑ ${t?.fy26a>0?(((t.fy27b-t.fy26a)/t.fy26a)*100).toFixed(1):0}% vs FY26 Actual</div></div>
+    <div class="metric"><div class="mlabel">FY27 OPEX Actual</div><div class="mvalue">₹${(t?.fy27a||0).toLocaleString('en-IN',{maximumFractionDigits:0})}</div><div class="msub">${t?.fy27b>0?(((t.fy27a||0)/t.fy27b)*100).toFixed(0):0}% of budget utilised</div></div>
+    <div class="metric"><div class="mlabel">FY27 CAPEX</div><div class="mvalue">₹${(dash.capexTotal?.budget_inr||0).toLocaleString('en-IN',{maximumFractionDigits:0})}</div><div class="msub">${dash.capexTotal?.projects||0} projects</div></div>
+    <div class="metric"><div class="mlabel">Total Contracts</div><div class="mvalue">${dash.contractCount?.total||0}</div><div class="msub">${dash.contractCount?.new_count||0} new initiatives FY27</div></div>
+  `;
+  if (sum?.byTower) renderTowerChart(sum.byTower);
+  renderTrendChart(t);
+  if (sum?.top25Vendors) renderTopVendors(sum.top25Vendors.slice(0,10));
+  renderCapexPie();
+  renderRecentContracts();
+}
+function renderTowerChart(byTower) {
+  if (charts.tower) charts.tower.destroy();
+  charts.tower = new Chart(document.getElementById('towerChart'), {
+    type:'bar',
+    data:{labels:byTower.map(r=>r.tower),datasets:[{label:'FY27 Budget',data:byTower.map(r=>r.fy27_budget||0),backgroundColor:'#2563eb',borderRadius:4},{label:'FY26 Actual',data:byTower.map(r=>r.fy26_actual||0),backgroundColor:'#94a3b8',borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},maxRotation:20}},y:{ticks:{callback:v=>'₹'+v.toLocaleString(),font:{size:10}}}}}
+  });
+}
+function renderTrendChart(t) {
+  if (charts.trend) charts.trend.destroy();
+  charts.trend = new Chart(document.getElementById('trendChart'), {
+    type:'line',
+    data:{labels:['FY25 Actual','FY26 Budget','FY26 Actual','FY27 Budget','FY27 Actual'],datasets:[{data:[t?.fy25,t?.fy26b,t?.fy26a,t?.fy27b,t?.fy27a||null],borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,.08)',fill:true,tension:0.3,borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#2563eb',spanGaps:true}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'₹'+v.toLocaleString(),font:{size:10}},min:9000},x:{ticks:{font:{size:10}}}}}
+  });
+}
+function renderCapexPie() {
+  if (charts.cpie) charts.cpie.destroy();
+  charts.cpie = new Chart(document.getElementById('capexPie'), {
+    type:'doughnut',
+    data:{labels:['Infrastructure','Digital','Application','Cyber Security'],datasets:[{data:[6123.55,2507.76,243,235],backgroundColor:['#2563eb','#16a34a','#d97706','#dc2626'],borderWidth:3,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom',labels:{font:{size:11},padding:10}}}}
+  });
+}
+function renderTopVendors(vendors) {
+  if (!vendors?.length) return;
+  const max = vendors[0].fy27_budget || 1;
+  document.getElementById('topVendorsList').innerHTML = vendors.slice(0,8).map(v=>`
+    <div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:2px"><span style="font-weight:500">${v.vendor}</span><span style="font-weight:600;color:var(--blue)">${fmtL(v.fy27_budget)}</span></div>
+      <div class="prog"><div class="prog-f" style="width:${Math.min((v.fy27_budget/max*100),100).toFixed(0)}%;background:var(--blue)"></div></div>
+      <div style="font-size:11px;color:var(--t2);margin-top:2px">${v.tower||'—'} · ${v.contract_count} contract${v.contract_count!==1?'s':''} · FY26A: ${fmtL(v.fy26_actual)}</div>
+    </div>`).join('');
+}
+async function renderRecentContracts() {
+  const d = await api('/contracts?limit=8');
+  if (!d?.data) return;
+  document.getElementById('recentTbl').innerHTML = d.data.map(c=>`
+    <tr>
+      <td style="font-size:11px;color:var(--t2)">${c.uid}</td>
+      <td style="font-weight:500">${truncate(c.vendor,18)}</td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${c.service_description}">${truncate(c.service_description,32)}</td>
+      <td>${towerBadge(c.tower)}</td>
+      <td style="text-align:right">${fmtL(c.fy26_actual)}</td>
+      <td style="text-align:right;font-weight:600">${fmtL(c.fy27_budget)}</td>
+      <td style="text-align:right;color:var(--teal)">${fmtL(c.fy27_actual)}</td>
+      <td><span class="badge ${c.initiative_type?.includes('New')?'b-teal':'b-gray'}">${c.initiative_type?.includes('New')?'New':'Existing'}</span></td>
+    </tr>`).join('');
+}
+
+// ============================================================
+//  CONTRACTS
+// ============================================================
+async function loadContracts() {
+  const search  = document.getElementById('cs')?.value || '';
+  const tower   = document.getElementById('f-tower')?.value || '';
+  const type    = document.getElementById('f-type')?.value || '';
+  const entity  = document.getElementById('f-entity')?.value || '';
+  const curr    = document.getElementById('f-curr')?.value || '';
+  const lim     = document.getElementById('f-lim')?.value || '100';
+  const params  = new URLSearchParams({page:contractsPage,limit:lim});
+  if (search) params.set('search', search);
+  if (tower)  params.set('tower',  tower);
+  if (type)   params.set('type',   type);
+  if (entity) params.set('entity', entity);
+  if (curr)   params.set('currency', curr);
+  const d = await api('/contracts?'+params);
+  if (!d) return;
+  document.getElementById('ccount').textContent = `${d.total.toLocaleString()} contracts`;
+  document.getElementById('contractsTbl').innerHTML = d.data.map(c=>`
+    <tr>
+      <td style="font-size:11px;color:var(--t2);white-space:nowrap">${c.uid}</td>
+      <td style="font-weight:500;white-space:nowrap">${truncate(c.vendor,20)}</td>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${c.service_description}">${truncate(c.service_description,36)}</td>
+      <td>${towerBadge(c.tower)}</td>
+      <td style="font-size:12px;white-space:nowrap">${truncate(c.po_entity||'—',22)}</td>
+      <td><span class="badge b-gray">${c.base_currency}</span></td>
+      <td style="text-align:right">${fmtL(c.fy25_actual)}</td>
+      <td style="text-align:right">${fmtL(c.fy26_budget)}</td>
+      <td style="text-align:right">${fmtL(c.fy26_actual)}</td>
+      <td style="text-align:right;font-weight:700;color:var(--blue)">${fmtL(c.fy27_budget)}</td>
+      <td style="text-align:right;color:var(--teal);font-weight:600">${fmtL(c.fy27_actual)}</td>
+      <td>${fmtPct(c.fy26_actual, c.fy27_budget)}</td>
+      <td><span class="badge ${c.initiative_type?.includes('New')?'b-teal':'b-gray'}">${c.initiative_type?.includes('New')?'New':'Existing'}</span></td>
+      <td><span class="badge ${c.contract_yn==='Yes'?'b-green':'b-amber'}">${c.contract_yn}</span></td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--t2)" title="${c.remarks||''}">${c.remarks||'—'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm" onclick="editContract(${c.id})">Edit</button>
+        <button class="btn btn-sm" style="color:var(--purple)" onclick="viewChangelog('contracts','${c.uid}')">Log</button>
+        ${currentUser?.role==='admin'?`<button class="btn btn-sm" style="color:var(--red)" onclick="deleteRecord('contracts',${c.id},'${c.uid}')">Del</button>`:''}
+      </td>
+    </tr>`).join('');
+  renderPager('cPager', d.page, d.pages, p=>{contractsPage=p;loadContracts();});
+  await populateFilters();
+}
+async function populateFilters() {
+  const meta = await api('/contracts/meta/filters');
+  if (!meta) return;
+  const fill = (id, arr) => {
+    const sel = document.getElementById(id);
+    if (!sel || sel.children.length > 1) return;
+    arr.forEach(v => { const o=document.createElement('option'); o.value=o.textContent=v; sel.appendChild(o); });
+  };
+  fill('f-tower', meta.towers);
+  fill('f-entity', meta.entities);
+  fill('vf-tower', meta.towers);
+}
+function renderPager(id, page, pages, cb) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (pages <= 1) { el.innerHTML=''; return; }
+  let html = `<span>Page ${page} of ${pages}</span>`;
+  if (page > 1) html += `<button class="btn" onclick="(${cb})(1)">«</button><button class="btn" onclick="(${cb})(${page-1})">‹ Prev</button>`;
+  const start = Math.max(1, page-2), end = Math.min(pages, page+2);
+  for (let i=start; i<=end; i++) html += `<button class="btn${i===page?' btn-p':''}" onclick="(${cb})(${i})">${i}</button>`;
+  if (page < pages) html += `<button class="btn" onclick="(${cb})(${page+1})">Next ›</button><button class="btn" onclick="(${cb})(${pages})">»</button>`;
+  el.innerHTML = html;
+}
+async function editContract(id) {
+  const c = await api('/contracts/'+id);
+  if (!c) return;
+  modalType='contract'; modalEditId=id;
+  document.getElementById('modalTitle').textContent='Edit Contract — '+c.uid;
+  document.getElementById('modalBody').innerHTML = contractForm(c);
+  document.getElementById('addModal').classList.add('open');
+}
+async function deleteRecord(table, id, label) {
+  if (!confirm(`Delete "${label}"? (Soft delete — recoverable by admin)`)) return;
+  const r = await api(`/${table}/${id}`, {method:'DELETE'});
+  if (r?.success) { showToast('Deleted'); if(table==='contracts') loadContracts(); else loadCapex(); }
+  else showToast(r?.error||'Delete failed','err');
+}
+function exportCSV() {
+  const s=document.getElementById('cs')?.value||'';
+  const t=document.getElementById('f-tower')?.value||'';
+  const tp=document.getElementById('f-type')?.value||'';
+  const e=document.getElementById('f-entity')?.value||'';
+  const params=new URLSearchParams();
+  if(s) params.set('search',s); if(t) params.set('tower',t);
+  if(tp) params.set('type',tp); if(e) params.set('entity',e);
+  window.location = '/api/contracts/export/csv?'+params;
+}
+function exportExcel() {
+  showToast('Excel export: use CSV and open in Excel. Full xlsx support requires pptxgenjs + xlsx packages.','info');
+}
+function exportCapexCSV() {
+  const s=document.getElementById('capexSearch')?.value||'';
+  const t=document.getElementById('cf-tower')?.value||'';
+  const params=new URLSearchParams();
+  if(s) params.set('search',s); if(t) params.set('tower',t);
+  window.location = '/api/capex/export/csv?'+params;
+}
+function exportVendorCSV() {
+  let csv = '#,Vendor,Tower,FY25 Actual,FY26 Budget,FY26 Actual,FY27 Budget,FY27 Actual,Contracts\n';
+  vendorData.forEach((v,i) => { csv += `${i+1},"${v.vendor}","${v.tower||''}",${v.fy25_actual||0},${v.fy26_budget||0},${v.fy26_actual||0},${v.fy27_budget||0},${v.fy27_actual||0},${v.contract_count||0}\n`; });
+  const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='top25_vendors.csv'; a.click();
+}
+function exportYOYCSV() { window.location='/api/reports/yoy/csv'; }
+function exportChangelogCSV() {
+  showToast('Changelog CSV export — add /api/reports/audit/csv endpoint for full export','info');
+}
+
+// ============================================================
+//  CAPEX
+// ============================================================
+async function loadCapex() {
+  const search = document.getElementById('capexSearch')?.value || '';
+  const tower  = document.getElementById('cf-tower')?.value  || '';
+  const type   = document.getElementById('cf-type')?.value   || '';
+  const params = new URLSearchParams();
+  if (search) params.set('search', search);
+  if (tower)  params.set('tower', tower);
+  if (type)   params.set('type', type);
+  const d = await api('/capex?'+params);
+  if (!d) return;
+  document.getElementById('capexMetrics').innerHTML = `
+    <div class="metric"><div class="mlabel">Total CAPEX Budget</div><div class="mvalue">₹${(d.total?.budget_inr||0).toLocaleString('en-IN',{maximumFractionDigits:0})}</div><div class="msub">INR Lacs</div></div>
+    <div class="metric"><div class="mlabel">Total Projects</div><div class="mvalue">${d.total?.count||0}</div><div class="msub">Filtered records</div></div>
+    <div class="metric"><div class="mlabel">USD Equivalent</div><div class="mvalue">$${(d.total?.budget_usd||0).toLocaleString('en-IN',{maximumFractionDigits:0})}</div><div class="msub">Thousands</div></div>
+    <div class="metric"><div class="mlabel">Avg Project Size</div><div class="mvalue">₹${d.total?.count>0?((d.total.budget_inr/d.total.count).toFixed(1)):'—'}</div><div class="msub">INR Lacs</div></div>
+  `;
+  document.getElementById('capexTbl').innerHTML = d.data.map(c=>`
+    <tr>
+      <td style="font-size:11px;color:var(--t2)">${c.uid}</td>
+      <td style="font-size:12px">${truncate(c.entity_name||'—',22)}</td>
+      <td style="font-size:12px">${c.owner_name||'—'}</td>
+      <td>${towerBadge(c.tower)}</td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px" title="${c.capex_description}">${truncate(c.capex_description,40)}</td>
+      <td>${c.vendor_name}</td>
+      <td style="text-align:center">${c.qty}</td>
+      <td style="text-align:right;font-weight:700;color:var(--blue)">₹${c.fy27_budget_inr}</td>
+      <td style="text-align:right;color:var(--teal);font-weight:600">${c.fy27_actual_inr?'₹'+c.fy27_actual_inr:'—'}</td>
+      <td style="text-align:right">$${(c.fy27_budget_usd||0).toFixed(1)}</td>
+      <td><span class="badge ${c.initiative_type?.includes('New')?'b-teal':'b-blue'}">${(c.initiative_type||'').replace("FY'27",'FY27')}</span></td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--t2)" title="${c.remarks||''}">${c.remarks||'—'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm" onclick="editCapex(${c.id})">Edit</button>
+        <button class="btn btn-sm" style="color:var(--purple)" onclick="viewChangelog('capex','${c.uid}')">Log</button>
+        ${currentUser?.role==='admin'?`<button class="btn btn-sm" style="color:var(--red)" onclick="deleteRecord('capex',${c.id},'${c.uid}')">Del</button>`:''}
+      </td>
+    </tr>`).join('');
+}
+
+// ============================================================
+//  ALLOCATIONS
+// ============================================================
+async function loadAllocations() {
+  const d = await api('/boa');
+  if (!d) return;
+  const tabs = document.getElementById('allocTabs');
+  tabs.innerHTML = d.periods.map((p,i)=>`<button class="tab ${i===0?'active':''}" onclick="switchAllocTab('${p}',this)">${p}</button>`).join('');
+  showAllocPeriod(d.data, d.periods[0]);
+}
+function switchAllocTab(period, el) {
+  document.querySelectorAll('#allocTabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  api('/boa?period='+period).then(d=>{ if(d) showAllocPeriod(d.data, period); });
+}
+function showAllocPeriod(data, period) {
+  document.getElementById('allocMetrics').innerHTML = `
+    <div class="metric"><div class="mlabel">Allocation Bases</div><div class="mvalue">${data.length}</div><div class="msub">${period}</div></div>
+    <div class="metric"><div class="mlabel">Largest Basis</div><div class="mvalue" style="font-size:15px">${data[0]?.vendor_service||'—'}</div><div class="msub">${data[0]?.basis_of_allocation||''}</div></div>
+    <div class="metric"><div class="mlabel">Total Entities</div><div class="mvalue">20+</div><div class="msub">Across all groups</div></div>
+    <div class="metric"><div class="mlabel">Primary Entity</div><div class="mvalue" style="font-size:15px">Ingrevia</div><div class="msub">Highest headcount</div></div>
+  `;
+  document.getElementById('allocTbl').innerHTML = data.map(r=>`
+    <tr>
+      <td style="font-weight:500;white-space:nowrap">${r.vendor_service}</td>
+      <td style="text-align:right">${(r.total_count||0).toLocaleString()}</td>
+      <td style="text-align:right">${(r.jpm_corporate||0).toLocaleString()}</td>
+      <td style="text-align:right">${(r.biosys_bengaluru||0).toLocaleString()}</td>
+      <td style="text-align:right">${(r.biosys_greater_noida||0).toLocaleString()}</td>
+      <td style="text-align:right">${(r.biosys_api||0).toLocaleString()}</td>
+      <td style="text-align:right">${(r.jgl_dosage||0).toLocaleString()}</td>
+      <td style="text-align:right">${(r.jdi_radio_pharma||0).toLocaleString()}</td>
+      <td style="text-align:right">${(r.jdi_radiopharmacies||0).toLocaleString()}</td>
+      <td style="text-align:right">${(r.jhs_gp_cmo||0).toLocaleString()}</td>
+      <td style="text-align:right">${(r.jhs_llc_cmo||0).toLocaleString()}</td>
+      <td style="text-align:right">${(r.ingrevia||0).toLocaleString()}</td>
+      <td style="text-align:right">${(r.jil_jacpl||0).toLocaleString()}</td>
+    </tr>`).join('');
+}
+
+// ============================================================
+//  TOP 25 VENDORS (with progress bars)
+// ============================================================
+async function loadVendors() {
+  const tower = document.getElementById('vf-tower')?.value || '';
+  const params = new URLSearchParams();
+  if (tower) params.set('tower', tower);
+  const d = await api('/contracts/summary?'+params);
+  if (!d?.top25Vendors) return;
+  vendorData = d.top25Vendors;
+  renderVendors(vendorData);
+}
+function switchVendorTab(sort, el) {
+  document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  vendorSort = sort;
+  const sorted = [...vendorData].sort((a,b) => {
+    if (sort==='fy26') return (b.fy26_actual||0) - (a.fy26_actual||0);
+    if (sort==='fy27') return (b.fy27_budget||0) - (a.fy27_budget||0);
+    return ((b.fy26_actual||0)+(b.fy27_budget||0)) - ((a.fy26_actual||0)+(a.fy27_budget||0));
+  });
+  renderVendors(sorted);
+}
+function filterVendors(search) {
+  const filtered = vendorData.filter(v => v.vendor.toLowerCase().includes(search.toLowerCase()) || (v.tower||'').toLowerCase().includes(search.toLowerCase()));
+  renderVendors(filtered);
+}
+function renderVendors(data) {
+  document.getElementById('vcount').textContent = data.length + ' vendors';
+  const maxFy26 = Math.max(...data.map(v=>v.fy26_actual||0), 1);
+  const maxFy27 = Math.max(...data.map(v=>v.fy27_budget||0), 1);
+  document.getElementById('vendorsTbl').innerHTML = data.map((v,i)=>`
+    <tr>
+      <td style="text-align:center;font-weight:700;color:var(--t2);font-size:13px">${i+1}</td>
+      <td style="font-weight:600;white-space:nowrap">${v.vendor}</td>
+      <td>${towerBadge(v.tower)}</td>
+      <td style="text-align:right;font-size:12px;color:var(--t2)">${fmtL(v.fy25_actual)}</td>
+      <td style="text-align:right;font-size:12px;color:var(--t2)">${fmtL(v.fy26_budget)}</td>
+      <td>
+        <div class="vprog">
+          <div class="vprog-bar"><div class="vprog-fill" style="width:${Math.min(((v.fy26_actual||0)/maxFy26*100),100).toFixed(1)}%;background:#94a3b8"></div></div>
+          <div class="vprog-val" style="color:var(--t2)">${fmtL(v.fy26_actual)}</div>
+        </div>
+      </td>
+      <td>
+        <div class="vprog">
+          <div class="vprog-bar"><div class="vprog-fill" style="width:${Math.min(((v.fy27_budget||0)/maxFy27*100),100).toFixed(1)}%;background:#2563eb"></div></div>
+          <div class="vprog-val" style="color:var(--blue);font-weight:700">${fmtL(v.fy27_budget)}</div>
+        </div>
+      </td>
+      <td style="text-align:right;color:var(--teal);font-weight:600">${fmtL(v.fy27_actual)}</td>
+      <td>${fmtPct(v.fy26_actual, v.fy27_budget)}</td>
+      <td style="text-align:center">${v.contract_count||0}</td>
+    </tr>`).join('');
+}
+
+// ============================================================
+//  TOWERS
+// ============================================================
+async function loadTowers() {
+  const d = await api('/dashboard');
+  if (!d) return;
+  const colors = {Infrastructure:'#2563eb',Application:'#16a34a',CyberSecurity:'#dc2626','Cyber Security':'#dc2626',Digital:'#d97706','ERP-SAP':'#6b7280','ERP-LN':'#0d9488',General:'#8b5cf6'};
+  const pcts = {Infrastructure:59.2,Application:22.6,CyberSecurity:11.0,'Cyber Security':11.0,Digital:2.6,'ERP-SAP':0.6,'ERP-LN':2.4,General:1.6};
+  document.getElementById('towerCards').innerHTML = (d.byTower||[]).map(t=>{
+    const c=colors[t.tower]||'#94a3b8', p=pcts[t.tower]||0;
+    return `<div class="card" style="margin-bottom:0"><div class="ch"><span class="ct">${t.tower}</span>${towerBadge(t.tower)}</div><div class="cb">
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid var(--border)"><span style="color:var(--t2)">FY26 Actual</span><span>${fmtL(t.fy26a)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;padding:8px 0;color:${c}"><span>FY27 Budget</span><span>${fmtL(t.fy27b)}</span></div>
+      <div class="prog"><div class="prog-f" style="width:${p}%;background:${c}"></div></div>
+      <div style="font-size:11px;color:var(--t2);margin-top:5px">${p}% of total OPEX</div>
+    </div></div>`;
+  }).join('');
+  if (charts.init) charts.init.destroy();
+  charts.init = new Chart(document.getElementById('initChart'), {
+    type:'bar',
+    data:{labels:(d.byTower||[]).map(r=>r.tower),datasets:[{label:'Existing',data:[6107.3,2143.6,949.3,270.7,180.1,234.9],backgroundColor:'#2563eb',borderRadius:3},{label:'New FY27',data:[740.6,474.8,325.4,10,0,70.6],backgroundColor:'#16a34a',borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11}}}},scales:{x:{stacked:true,ticks:{font:{size:10}}},y:{stacked:true,ticks:{callback:v=>'₹'+v.toLocaleString(),font:{size:10}}}}}
+  });
+}
+
+// ============================================================
+//  YOY
+// ============================================================
+async function loadYOY() {
+  const [yoy, varr] = await Promise.all([api('/reports/yoy'), api('/reports/variance')]);
+  if (!yoy || !varr) return;
+  const fy25=yoy.reduce((a,r)=>a+(r.fy25||0),0);
+  const fy26a=yoy.reduce((a,r)=>a+(r.fy26a||0),0);
+  const fy27b=yoy.reduce((a,r)=>a+(r.fy27b||0),0);
+  document.getElementById('yoyMetrics').innerHTML = `
+    <div class="metric"><div class="mlabel">FY25 Actual</div><div class="mvalue">₹${fy25.toLocaleString('en-IN',{maximumFractionDigits:0})}</div><div class="msub">INR Lacs</div></div>
+    <div class="metric"><div class="mlabel">FY26 Actual</div><div class="mvalue">₹${fy26a.toLocaleString('en-IN',{maximumFractionDigits:0})}</div><div class="msub mup">↑ ${(((fy26a-fy25)/fy25)*100).toFixed(1)}% vs FY25</div></div>
+    <div class="metric"><div class="mlabel">FY27 Budget</div><div class="mvalue">₹${fy27b.toLocaleString('en-IN',{maximumFractionDigits:0})}</div><div class="msub mup">↑ ${(((fy27b-fy26a)/fy26a)*100).toFixed(1)}% vs FY26</div></div>
+    <div class="metric"><div class="mlabel">3-Year Growth</div><div class="mvalue mup">+${(((fy27b-fy25)/fy25)*100).toFixed(1)}%</div><div class="msub">FY25→FY27</div></div>
+  `;
+  if (charts.yoy) charts.yoy.destroy();
+  charts.yoy = new Chart(document.getElementById('yoyChart'), {
+    type:'bar',
+    data:{labels:yoy.map(r=>r.tower),datasets:[
+      {label:'FY25',data:yoy.map(r=>r.fy25||0),backgroundColor:'#e2e8f0',borderRadius:3},
+      {label:'FY26 Actual',data:yoy.map(r=>r.fy26a||0),backgroundColor:'#93c5fd',borderRadius:3},
+      {label:'FY27 Budget',data:yoy.map(r=>r.fy27b||0),backgroundColor:'#2563eb',borderRadius:3}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11}}}},scales:{x:{ticks:{font:{size:10}}},y:{ticks:{callback:v=>'₹'+v.toLocaleString(),font:{size:10}}}}}
+  });
+  const inc = varr.filter(r=>r.abs_change>0).sort((a,b)=>b.abs_change-a.abs_change).slice(0,6);
+  const dec = varr.filter(r=>r.abs_change<0).sort((a,b)=>a.abs_change-b.abs_change).slice(0,6);
+  document.getElementById('yoyInc').innerHTML = inc.map(r=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px"><span><strong>${r.vendor}</strong> — ${truncate(r.service_description,28)}</span><span style="color:var(--green);font-weight:700">+₹${r.abs_change?.toFixed(1)}</span></div>`).join('');
+  document.getElementById('yoyDec').innerHTML = dec.map(r=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px"><span><strong>${r.vendor}</strong> — ${truncate(r.service_description,28)}</span><span style="color:var(--red);font-weight:700">₹${r.abs_change?.toFixed(1)}</span></div>`).join('');
+}
+
+// ============================================================
+//  CHANGELOG
+// ============================================================
+async function loadChangelog() {
+  const action = document.getElementById('clf-action')?.value || '';
+  const table  = document.getElementById('clf-table')?.value  || '';
+  const user   = document.getElementById('clf-user')?.value   || '';
+  const from   = document.getElementById('clf-from')?.value   || '';
+  const to     = document.getElementById('clf-to')?.value     || '';
+  const params = new URLSearchParams({limit:200});
+  if (action) params.set('action', action);
+  if (table)  params.set('table', table);
+  if (user)   params.set('user', user);
+  if (from)   params.set('from', from);
+  if (to)     params.set('to', to);
+  const d = await api('/reports/audit?'+params);
+  if (!d) return;
+  document.getElementById('clcount').textContent = d.length + ' entries';
+  const actionColor = {CREATE:'var(--green)',UPDATE:'var(--blue)',DELETE:'var(--red)',LOGIN:'var(--t2)',BACKUP_CREATE:'var(--amber)'};
+  document.getElementById('changelogEntries').innerHTML = d.length ? d.map(log => {
+    let changesHtml = '';
+    if (log.action === 'UPDATE' && log.old_values) {
+      try {
+        const old = JSON.parse(log.old_values);
+        const fields = old.summary || {};
+        if (Object.keys(fields).length > 0) {
+          changesHtml = `<div class="clog-fields">${Object.entries(fields).map(([f,v])=>`
+            <div class="clog-field">
+              <span class="clog-fname">${f}</span>
+              <span class="clog-from">${v.from ?? '—'}</span>
+              <span class="clog-arrow">→</span>
+              <span class="clog-to">${v.to ?? '—'}</span>
+            </div>`).join('')}</div>`;
+        }
+      } catch(e) {}
+    }
+    return `<div class="clog-entry">
+      <div class="clog-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="background:${actionColor[log.action]||'var(--t2)'};color:#fff;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700">${log.action}</span>
+          <span class="clog-user">${log.full_name||log.username}</span>
+          <span class="clog-action" style="color:var(--t2)">on <strong>${log.table_name||'—'}</strong> · <span style="font-family:monospace;font-size:11px">${log.record_id||''}</span></span>
+        </div>
+        <span class="clog-time">${new Date(log.timestamp).toLocaleString('en-IN')} · ${log.ip_address||''}</span>
+      </div>
+      ${changesHtml}
+    </div>`;
+  }).join('') : '<div style="text-align:center;padding:30px;color:var(--t2)">No change log entries found</div>';
+}
+
+async function viewChangelog(table, recordId) {
+  document.getElementById('clModalTitle').textContent = `Change Log — ${recordId}`;
+  document.getElementById('clModalBody').innerHTML = '<div style="text-align:center;padding:20px;color:var(--t2)">Loading...</div>';
+  document.getElementById('clModal').classList.add('open');
+  const endpoint = table === 'contracts' ? `/contracts/${recordId}/changelog` : `/reports/audit?table=${table}&record=${recordId}&limit=50`;
+  const d = await api(endpoint);
+  if (!d) return;
+  const logs = Array.isArray(d) ? d : [];
+  document.getElementById('clModalBody').innerHTML = logs.length ? logs.map(log => {
+    let changesHtml = '';
+    if (log.action === 'UPDATE' && log.old_values) {
+      try {
+        const old = JSON.parse(log.old_values);
+        const fields = old.summary || {};
+        if (Object.keys(fields).length > 0) {
+          changesHtml = `<div class="clog-fields" style="margin-top:6px">${Object.entries(fields).map(([f,v])=>`<div class="clog-field"><span class="clog-fname">${f}</span><span class="clog-from">${v.from??'—'}</span><span class="clog-arrow">→</span><span class="clog-to">${v.to??'—'}</span></div>`).join('')}</div>`;
+        }
+      } catch(e) {}
+    }
+    return `<div class="clog-entry" style="margin-bottom:10px">
+      <div class="clog-header">
+        <div><span style="background:${log.action==='UPDATE'?'var(--blue)':log.action==='CREATE'?'var(--green)':'var(--red)'};color:#fff;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;margin-right:8px">${log.action}</span><strong>${log.full_name||log.username}</strong></div>
+        <span class="clog-time">${new Date(log.timestamp).toLocaleString('en-IN')}</span>
+      </div>${changesHtml}</div>`;
+  }).join('') : '<div style="text-align:center;padding:20px;color:var(--t2)">No changes recorded for this record</div>';
+}
+
+// ============================================================
+//  BACKUP
+// ============================================================
+async function loadBackup() {
+  const d = await api('/backup');
+  if (!d) return;
+  document.getElementById('backupTbl').innerHTML = d.map(b=>`
+    <tr>
+      <td style="font-size:12px">${b.filename}</td>
+      <td>${b.size_bytes?(b.size_bytes/1024).toFixed(1)+' KB':'—'}</td>
+      <td>${b.created_by||'system'}</td>
+      <td>${b.created_at?.slice(0,19)||'—'}</td>
+      <td><a class="btn btn-sm" href="/api/backup/download/${b.filename}" style="text-decoration:none;display:inline-block">⬇ Download</a>
+      <button class="btn btn-sm" style="color:var(--amber)" onclick="restoreBackup('${b.filename}')">↩ Restore</button></td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--t2);padding:20px">No backups yet</td></tr>';
+  if (d[0]) document.getElementById('lastBackupInfo').textContent = 'Last backup: '+d[0].created_at?.slice(0,19);
+}
+async function createBackup() {
+  const r = await api('/backup/create',{method:'POST'});
+  if (r?.success) { showToast('Backup created: '+r.file); loadBackup(); }
+  else showToast(r?.error||'Backup failed','err');
+}
+async function restoreBackup(fn) {
+  if (!confirm(`Restore from "${fn}"? Current DB will be saved first.`)) return;
+  const r = await api('/backup/restore/'+fn,{method:'POST'});
+  if (r?.success) showToast('Restored! Restart the server.','info');
+  else showToast(r?.error||'Restore failed','err');
+}
+
+// ============================================================
+//  USERS
+// ============================================================
+async function loadUsers() {
+  const d = await api('/users');
+  if (!d) return;
+  document.getElementById('usersTbl').innerHTML = d.map(u=>`
+    <tr>
+      <td style="font-weight:500">${u.username}</td>
+      <td>${u.full_name||'—'}</td>
+      <td><span class="badge ${u.role==='admin'?'b-blue':u.role==='editor'?'b-green':'b-gray'}">${u.role}</span></td>
+      <td style="font-size:12px">${u.email||'—'}</td>
+      <td style="font-size:12px">${u.last_login?.slice(0,16)||'Never'}</td>
+      <td><span class="badge ${u.active?'b-green':'b-red'}">${u.active?'Active':'Inactive'}</span></td>
+      <td><button class="btn btn-sm" onclick="editUser(${u.id},'${u.username}','${u.full_name||''}','${u.role}','${u.email||''}',${u.active})">Edit</button>
+      ${u.id!==currentUser?.id?`<button class="btn btn-sm" style="color:var(--red)" onclick="deleteUser(${u.id})">Del</button>`:''}</td>
+    </tr>`).join('');
+}
+function editUser(id,username,fullName,role,email,active) {
+  modalType='user'; modalEditId=id;
+  document.getElementById('modalTitle').textContent='Edit User';
+  document.getElementById('modalBody').innerHTML=userForm({id,username,full_name:fullName,role,email,active});
+  document.getElementById('addModal').classList.add('open');
+}
+async function deleteUser(id) {
+  if (!confirm('Deactivate this user?')) return;
+  const r=await api('/users/'+id,{method:'DELETE'});
+  if (r?.success) { showToast('Deactivated'); loadUsers(); } else showToast(r?.error||'Error','err');
+}
+
+// ============================================================
+//  PPT EXPORT
+// ============================================================
+function openPPT() { document.getElementById('pptModal').classList.add('open'); }
+async function generatePPT() {
+  const title   = document.getElementById('pptTitle').value || 'Pharmova DIT IT Budget Review';
+  const period  = document.getElementById('pptPeriod').value || 'FY2027';
+  document.getElementById('pptBody').querySelector('.ppt-options').style.display = 'none';
+  document.getElementById('pptProgress').style.display = 'block';
+  document.getElementById('pptFooter').style.display = 'none';
+  showToast('Generating PowerPoint...','info');
+  try {
+    const r = await api('/ppt/generate', {method:'POST',body:JSON.stringify({title,period})});
+    if (r?.success) {
+      document.getElementById('pptProgress').innerHTML = `<div style="text-align:center;padding:10px">
+        <div style="font-size:32px;margin-bottom:10px">✅</div>
+        <p style="font-weight:600;margin-bottom:8px">Presentation ready!</p>
+        <a href="${r.file}" download="${r.filename}" class="btn btn-v" style="text-decoration:none;display:inline-block">⬇ Download ${r.filename}</a>
+      </div>`;
+      showToast('PPT generated successfully!');
+    } else {
+      showToast(r?.error || 'Generation failed', 'err');
+      resetPPTModal();
+    }
+  } catch(e) {
+    showToast('PPT generation failed: ' + e.message, 'err');
+    resetPPTModal();
+  }
+}
+function resetPPTModal() {
+  document.getElementById('pptBody').querySelector('.ppt-options').style.display = 'block';
+  document.getElementById('pptProgress').style.display = 'none';
+  document.getElementById('pptFooter').style.display = 'flex';
+}
+
+// ============================================================
+//  MODAL FORMS
+// ============================================================
+function contractForm(c={}) {
+  return `
+  <div class="fr"><div class="fg required"><label>UID</label><input id="m-uid" value="${c.uid||''}" ${c.id?'readonly':''} placeholder="DIT-OPEX FY26-XXX"/></div>
+  <div class="fg required"><label>Vendor</label><input id="m-vendor" value="${c.vendor||''}" placeholder="Vendor name"/></div></div>
+  <div class="fg required"><label>Service Description</label><input id="m-service" value="${c.service_description||''}" placeholder="Service description"/></div>
+  <div class="fr">
+  <div class="fg"><label>Tower</label><select id="m-tower"><option value="">—</option><option ${c.tower==='Infrastructure'?'selected':''}>Infrastructure</option><option ${c.tower==='Application'?'selected':''}>Application</option><option ${c.tower==='CyberSecurity'?'selected':''}>CyberSecurity</option><option ${c.tower==='Digital'?'selected':''}>Digital</option><option ${c.tower==='ERP-SAP'?'selected':''}>ERP-SAP</option><option ${c.tower==='ERP-LN'?'selected':''}>ERP-LN</option><option ${c.tower==='General'?'selected':''}>General</option></select></div>
+  <div class="fg"><label>Entity</label><input id="m-entity" value="${c.po_entity||''}" placeholder="PO Entity"/></div></div>
+  <div class="fr">
+  <div class="fg"><label>Initiative Type</label><select id="m-itype"><option ${c.initiative_type==='Existing'?'selected':''}>Existing</option><option value="New Initiative FY-27" ${c.initiative_type?.includes('New')?'selected':''}>New Initiative FY-27</option></select></div>
+  <div class="fg"><label>Currency</label><select id="m-curr"><option ${c.base_currency==='INR'?'selected':''}>INR</option><option ${c.base_currency==='USD'?'selected':''}>USD</option></select></div></div>
+  <div class="fr">
+  <div class="fg"><label>Contract (Yes/No)</label><select id="m-contract"><option ${c.contract_yn==='Yes'?'selected':''}>Yes</option><option ${c.contract_yn==='No'?'selected':''}>No</option></select></div>
+  <div class="fg"><label>Owner</label><input id="m-owner" value="${c.owner||''}" placeholder="Owner name"/></div></div>
+  <div class="fr">
+  <div class="fg"><label>FY25 Actual (₹ Lacs)</label><input type="number" step="0.01" id="m-fy25" value="${c.fy25_actual||0}"/></div>
+  <div class="fg"><label>FY26 Budget (₹ Lacs)</label><input type="number" step="0.01" id="m-fy26b" value="${c.fy26_budget||0}"/></div></div>
+  <div class="fr">
+  <div class="fg"><label>FY26 Actual (₹ Lacs)</label><input type="number" step="0.01" id="m-fy26a" value="${c.fy26_actual||0}"/></div>
+  <div class="fg"><label>FY27 Budget (₹ Lacs)</label><input type="number" step="0.01" id="m-fy27" value="${c.fy27_budget||0}"/></div></div>
+  <div class="fr">
+  <div class="fg"><label>FY27 Actual (₹ Lacs)</label><input type="number" step="0.01" id="m-fy27a" value="${c.fy27_actual||0}"/></div>
+  <div class="fg"><label>Budget Head</label><input id="m-bhead" value="${c.budget_head||''}" placeholder="Budget head"/></div></div>
+  <div class="fr">
+  <div class="fg"><label>Service Start</label><input type="date" id="m-start" value="${c.service_start||''}"/></div>
+  <div class="fg"><label>Service End</label><input type="date" id="m-end" value="${c.service_end||''}"/></div></div>
+  <div class="fg"><label>Remarks</label><input id="m-remarks" value="${c.remarks||''}" placeholder="Mandatory remarks for this edit/entry"/></div>
+  <div class="fg"><label>Internal Notes</label><textarea id="m-notes">${c.notes||''}</textarea></div>`;
+}
+function capexForm(c={}) {
+  return `
+  <div class="fr"><div class="fg required"><label>UID</label><input id="m-uid" value="${c.uid||''}" ${c.id?'readonly':''} placeholder="DIT-CAPEX FY26-XXX"/></div>
+  <div class="fg required"><label>Vendor</label><input id="m-vendor" value="${c.vendor_name||''}" placeholder="Vendor name"/></div></div>
+  <div class="fg required"><label>Description</label><input id="m-service" value="${c.capex_description||''}" placeholder="CAPEX description"/></div>
+  <div class="fr">
+  <div class="fg"><label>Tower</label><select id="m-tower"><option>Infrastructure</option><option>Digital</option><option>Application</option><option>Cyber Security</option></select></div>
+  <div class="fg"><label>Entity</label><input id="m-entity" value="${c.entity_name||''}" placeholder="Entity name"/></div></div>
+  <div class="fr">
+  <div class="fg"><label>Owner</label><input id="m-owner" value="${c.owner_name||''}" placeholder="Owner"/></div>
+  <div class="fg"><label>Qty</label><input type="number" id="m-qty" value="${c.qty||1}"/></div></div>
+  <div class="fr">
+  <div class="fg"><label>FY27 Budget INR (Lacs)</label><input type="number" step="0.01" id="m-fy27" value="${c.fy27_budget_inr||0}"/></div>
+  <div class="fg"><label>FY27 Budget USD ('000)</label><input type="number" step="0.01" id="m-fy27usd" value="${c.fy27_budget_usd||0}"/></div></div>
+  <div class="fr">
+  <div class="fg"><label>FY27 Actual INR (Lacs)</label><input type="number" step="0.01" id="m-fy27a" value="${c.fy27_actual_inr||0}"/></div>
+  <div class="fg"><label>Initiative Type</label><select id="m-itype"><option>New Initiative FY'27</option><option>End User Devices</option></select></div></div>
+  <div class="fg"><label>Remarks</label><input id="m-remarks" value="${c.remarks||''}" placeholder="Remarks for this record"/></div>`;
+}
+function userForm(u={}) {
+  return `
+  <div class="fr">
+  <div class="fg required"><label>Username</label><input id="m-uid" value="${u.username||''}" ${u.id?'readonly':''} placeholder="username"/></div>
+  <div class="fg"><label>Full Name</label><input id="m-vendor" value="${u.full_name||''}" placeholder="Full Name"/></div></div>
+  <div class="fr">
+  <div class="fg"><label>Role</label><select id="m-tower"><option value="viewer" ${u.role==='viewer'?'selected':''}>Viewer</option><option value="editor" ${u.role==='editor'?'selected':''}>Editor</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select></div>
+  <div class="fg"><label>Email</label><input type="email" id="m-entity" value="${u.email||''}" placeholder="email@company.com"/></div></div>
+  <div class="fr">
+  <div class="fg"><label>${u.id?'New Password (blank=unchanged)':'Password'}</label><input type="password" id="m-owner" placeholder="${u.id?'New password':'Set password'}"/></div>
+  <div class="fg"><label>Status</label><select id="m-contract"><option value="1" ${u.active?'selected':''}>Active</option><option value="0" ${!u.active?'selected':''}>Inactive</option></select></div></div>`;
+}
+
+function openAddModal(type='contract') {
+  modalType=type; modalEditId=null;
+  const titles={contract:'Add Contract',capex:'Add CAPEX Project',user:'Add User'};
+  document.getElementById('modalTitle').textContent=titles[type]||'Add Record';
+  const forms={contract:contractForm,capex:capexForm,user:userForm};
+  document.getElementById('modalBody').innerHTML=(forms[type]||contractForm)();
+  document.getElementById('addModal').classList.add('open');
+}
+function closeModal() { document.getElementById('addModal').classList.remove('open'); modalType=null; modalEditId=null; }
+
+async function saveModal() {
+  if (modalType==='contract') await saveContract();
+  else if (modalType==='capex') await saveCapex();
+  else if (modalType==='user') await saveUser();
+}
+async function saveContract() {
+  const data = {
+    uid:              document.getElementById('m-uid')?.value?.trim(),
+    vendor:           document.getElementById('m-vendor')?.value?.trim(),
+    service_description: document.getElementById('m-service')?.value?.trim(),
+    tower:            document.getElementById('m-tower')?.value,
+    po_entity:        document.getElementById('m-entity')?.value?.trim(),
+    initiative_type:  document.getElementById('m-itype')?.value,
+    base_currency:    document.getElementById('m-curr')?.value,
+    contract_yn:      document.getElementById('m-contract')?.value,
+    owner:            document.getElementById('m-owner')?.value?.trim(),
+    budget_head:      document.getElementById('m-bhead')?.value?.trim(),
+    fy25_actual:      parseFloat(document.getElementById('m-fy25')?.value)||0,
+    fy26_budget:      parseFloat(document.getElementById('m-fy26b')?.value)||0,
+    fy26_actual:      parseFloat(document.getElementById('m-fy26a')?.value)||0,
+    fy27_budget:      parseFloat(document.getElementById('m-fy27')?.value)||0,
+    fy27_actual:      parseFloat(document.getElementById('m-fy27a')?.value)||0,
+    service_start:    document.getElementById('m-start')?.value,
+    service_end:      document.getElementById('m-end')?.value,
+    remarks:          document.getElementById('m-remarks')?.value?.trim(),
+    notes:            document.getElementById('m-notes')?.value?.trim(),
+  };
+  if (!data.uid || !data.vendor) return showToast('UID and vendor required','err');
+  const url = modalEditId ? `/contracts/${modalEditId}` : '/contracts';
+  const r = await api(url, {method:modalEditId?'PUT':'POST', body:JSON.stringify(data)});
+  if (r?.success||r?.id) { showToast(modalEditId?'Contract updated':'Contract created'); closeModal(); loadContracts(); }
+  else showToast(r?.error||'Save failed','err');
+}
+async function saveCapex() {
+  const data = {
+    uid:              document.getElementById('m-uid')?.value?.trim(),
+    vendor_name:      document.getElementById('m-vendor')?.value?.trim(),
+    capex_description: document.getElementById('m-service')?.value?.trim(),
+    tower:            document.getElementById('m-tower')?.value,
+    entity_name:      document.getElementById('m-entity')?.value?.trim(),
+    owner_name:       document.getElementById('m-owner')?.value?.trim(),
+    qty:              parseInt(document.getElementById('m-qty')?.value)||1,
+    fy27_budget_inr:  parseFloat(document.getElementById('m-fy27')?.value)||0,
+    fy27_budget_usd:  parseFloat(document.getElementById('m-fy27usd')?.value)||0,
+    fy27_actual_inr:  parseFloat(document.getElementById('m-fy27a')?.value)||0,
+    initiative_type:  document.getElementById('m-itype')?.value,
+    remarks:          document.getElementById('m-remarks')?.value?.trim(),
+  };
+  const url = modalEditId ? `/capex/${modalEditId}` : '/capex';
+  const r = await api(url, {method:modalEditId?'PUT':'POST', body:JSON.stringify(data)});
+  if (r?.success||r?.id) { showToast(modalEditId?'Updated':'Created'); closeModal(); loadCapex(); }
+  else showToast(r?.error||'Save failed','err');
+}
+async function saveUser() {
+  const data = {
+    username:  document.getElementById('m-uid')?.value?.trim(),
+    full_name: document.getElementById('m-vendor')?.value?.trim(),
+    role:      document.getElementById('m-tower')?.value,
+    email:     document.getElementById('m-entity')?.value?.trim(),
+    password:  document.getElementById('m-owner')?.value,
+    active:    parseInt(document.getElementById('m-contract')?.value),
+  };
+  const url = modalEditId ? `/users/${modalEditId}` : '/users';
+  const r = await api(url, {method:modalEditId?'PUT':'POST', body:JSON.stringify(data)});
+  if (r?.success||r?.id) { showToast('Saved'); closeModal(); loadUsers(); }
+  else showToast(r?.error||'Save failed','err');
+}
+async function editCapex(id) {
+  const c = await api('/capex/'+id);
+  if (!c) return;
+  modalType='capex'; modalEditId=id;
+  document.getElementById('modalTitle').textContent='Edit CAPEX — '+c.uid;
+  document.getElementById('modalBody').innerHTML=capexForm(c);
+  document.getElementById('addModal').classList.add('open');
+}
+
+function onSearch(v) {
+  if (document.getElementById('page-contracts').classList.contains('active')) {
+    document.getElementById('cs').value=v; contractsPage=1; loadContracts();
+  }
+}
+
+document.getElementById('addModal').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeModal(); });
+document.getElementById('pptModal').addEventListener('click', e=>{ if(e.target===e.currentTarget) document.getElementById('pptModal').classList.remove('open'); });
+document.getElementById('clModal').addEventListener('click', e=>{ if(e.target===e.currentTarget) document.getElementById('clModal').classList.remove('open'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "export_date": "2026-01-06T22:16:45.922690",
+  "total_tables": 16,
+  "total_rows": 9064,
+  "tables": {
+    "roles": 3,
+    "users": 1,
+    "service_master": 1946,
+    "currency_master": 3,
+    "boa_rows": 100,
+    "user_roles": 1,
+    "fy_financials": 3889,
+    "import_logs": 14,
+    "boa_values": 2100,
+    "activity_logs": 24,
+    "audit_logs": 3,
+    "import_batches": 1,
+    "staging_budgets": 2,
+    "staging_changes": 969,
+    "remarks_history": 4,
+    "actual_approvals": 4
+  },
+  "skipped_columns": {
+    "boa_rows": [
+      "deleted_at",
+      "deleted_by"
+    ],
+    "allocations": [
+      "deleted_at",
+      "deleted_by"
+    ],
+    "boa_values": [
+      "deleted_at",
+      "deleted_by"
+    ],
+    "import_batches": [
+      "deleted_at",
+      "deleted_by"
+    ],
+    "staging_budgets": [
+      "deleted_at",
+      "deleted_by"
+    ],
+    "staging_changes": [
+      "deleted_at",
+      "deleted_by"
+    ],
+    "actual_approvals": [
+      "deleted_at",
+      "deleted_by"
+    ]
+  }
+}
